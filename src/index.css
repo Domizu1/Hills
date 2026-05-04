@@ -1,0 +1,410 @@
+/* Global design tokens (main website colors) */
+:root {
+  /* Palette */
+  --inkwell: #2c3639;
+  --lunar-eclipse: #3f4e4f;
+  --creme-brulee: #a27b5c;
+  --au-lait: #dcd7c9;
+
+  /* Semantic */
+  --bg: var(--au-lait);
+  --surface: #ffffff;
+  --text: var(--inkwell);
+  --muted: var(--lunar-eclipse);
+  --brand: var(--creme-brulee);
+  --brand-contrast: #ffffff;
+
+  /* Typography */
+  --font-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+
+  --container: 1120px;
+  --radius: 14px;
+  --shadow: 0 14px 40px rgba(44, 54, 57, 0.14);
+
+  /* Modal panels: tonal gradient anchored to page --bg */
+  --modal-panel-bg: linear-gradient(
+    148deg,
+    color-mix(in srgb, var(--bg) 90%, var(--surface) 10%) 0%,
+    var(--bg) 42%,
+    color-mix(in srgb, var(--bg) 78%, var(--creme-brulee) 18%) 100%
+  );
+
+  --modal-radius: clamp(14px, 2.2vw, 22px) 6px clamp(14px, 2.5vw, 24px)
+    clamp(10px, 1.8vw, 16px);
+  --modal-shadow-out:
+    0 26px 64px rgba(44, 54, 57, 0.16),
+    0 8px 22px rgba(44, 54, 57, 0.1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Reserve scrollbar space so layout does not jump when overflow is toggled (e.g. modal) */
+html {
+  scrollbar-gutter: stable;
+  background-color: var(--bg);
+}
+
+/* Smooth scrolling for in-page navigation only — not on every nested element */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--brand) 55%, transparent);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 24px rgba(44, 54, 57, 0.12);
+  transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 34px rgba(44, 54, 57, 0.18);
+}
+
+.btn--primary {
+  background: var(--brand);
+  color: var(--brand-contrast);
+  border-color: color-mix(in srgb, var(--brand) 65%, transparent);
+}
+
+/* Uiverse.io Button (adapted) */
+.button--primary {
+  --line_color: var(--brand-contrast);
+  --back_color: var(--brand);
+}
+
+.button--secondary {
+  --line_color: var(--inkwell);
+  --back_color: var(--surface);
+}
+
+.button {
+  position: relative;
+  z-index: 0;
+  width: 208px;
+  height: 56px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--line_color);
+  letter-spacing: 2px;
+  transition: all 0.3s ease;
+  display: inline-block;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  --scribble: 0.82;
+}
+
+.button__text {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.button::before,
+.button::after,
+.button__text::before,
+.button__text::after {
+  content: "";
+  position: absolute;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line_color);
+  transition: all 0.5s ease;
+}
+
+.button::before {
+  top: 0;
+  left: 54px;
+  width: calc(100% - 56px * 2 - 16px);
+}
+
+.button::after {
+  top: 0;
+  right: 54px;
+  width: 8px;
+}
+
+.button__text::before {
+  bottom: 0;
+  right: 54px;
+  width: calc(100% - 56px * 2 - 16px);
+}
+
+.button__text::after {
+  bottom: 0;
+  left: 54px;
+  width: 8px;
+}
+
+.button__line {
+  position: absolute;
+  top: 0;
+  width: 56px;
+  height: 100%;
+  overflow: hidden;
+}
+
+.button__line::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 150%;
+  height: 100%;
+  box-sizing: border-box;
+  border-radius: 300px;
+  border: solid 3px var(--line_color);
+}
+
+.button__line:nth-child(1),
+.button__line:nth-child(1)::before {
+  left: 0;
+}
+
+.button__line:nth-child(2),
+.button__line:nth-child(2)::before {
+  right: 0;
+}
+
+.button:hover {
+  letter-spacing: 6px;
+}
+
+.button:hover::before,
+.button:hover .button__text::before {
+  width: 8px;
+}
+
+.button:hover::after,
+.button:hover .button__text::after {
+  width: calc(100% - 56px * 2 - 16px);
+}
+
+.button__drow1,
+.button__drow2 {
+  position: absolute;
+  z-index: -1;
+  border-radius: calc(16px * var(--scribble));
+  transform-origin: calc(16px * var(--scribble)) calc(16px * var(--scribble));
+}
+
+.button__drow1 {
+  top: calc(-16px * var(--scribble));
+  left: calc(40px * var(--scribble));
+  width: calc(32px * var(--scribble));
+  height: 0;
+  transform: rotate(30deg);
+}
+
+.button__drow2 {
+  top: calc(44px * var(--scribble));
+  left: calc(77px * var(--scribble));
+  width: calc(32px * var(--scribble));
+  height: 0;
+  transform: rotate(-127deg);
+}
+
+.button__drow1::before,
+.button__drow1::after,
+.button__drow2::before,
+.button__drow2::after {
+  content: "";
+  position: absolute;
+}
+
+.button__drow1::before {
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: calc(32px * var(--scribble));
+  border-radius: calc(16px * var(--scribble));
+  transform-origin: calc(16px * var(--scribble)) calc(16px * var(--scribble));
+  transform: rotate(-60deg);
+}
+
+.button__drow1::after {
+  top: calc(-10px * var(--scribble));
+  left: calc(45px * var(--scribble));
+  width: 0;
+  height: calc(32px * var(--scribble));
+  border-radius: calc(16px * var(--scribble));
+  transform-origin: calc(16px * var(--scribble)) calc(16px * var(--scribble));
+  transform: rotate(69deg);
+}
+
+.button__drow2::before {
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: calc(32px * var(--scribble));
+  border-radius: calc(16px * var(--scribble));
+  transform-origin: calc(16px * var(--scribble)) calc(16px * var(--scribble));
+  transform: rotate(-146deg);
+}
+
+.button__drow2::after {
+  bottom: calc(26px * var(--scribble));
+  left: calc(-40px * var(--scribble));
+  width: 0;
+  height: calc(32px * var(--scribble));
+  border-radius: calc(16px * var(--scribble));
+  transform-origin: calc(16px * var(--scribble)) calc(16px * var(--scribble));
+  transform: rotate(-262deg);
+}
+
+.button__drow1,
+.button__drow1::before,
+.button__drow1::after,
+.button__drow2,
+.button__drow2::before,
+.button__drow2::after {
+  background: var(--back_color);
+}
+
+.button:hover .button__drow1 {
+  animation: drow1 ease-in 0.06s;
+  animation-fill-mode: forwards;
+}
+
+.button:hover .button__drow1::before {
+  animation: drow2 linear 0.08s 0.06s;
+  animation-fill-mode: forwards;
+}
+
+.button:hover .button__drow1::after {
+  animation: drow3 linear 0.03s 0.14s;
+  animation-fill-mode: forwards;
+}
+
+.button:hover .button__drow2 {
+  animation: drow4 linear 0.06s 0.2s;
+  animation-fill-mode: forwards;
+}
+
+.button:hover .button__drow2::before {
+  animation: drow3 linear 0.03s 0.26s;
+  animation-fill-mode: forwards;
+}
+
+.button:hover .button__drow2::after {
+  animation: drow5 linear 0.06s 0.32s;
+  animation-fill-mode: forwards;
+}
+
+@keyframes drow1 {
+  0% {
+    height: 0;
+  }
+  100% {
+    height: calc(100px * var(--scribble));
+  }
+}
+
+@keyframes drow2 {
+  0% {
+    width: 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0;
+  }
+  11% {
+    opacity: 1;
+  }
+  100% {
+    width: calc(120px * var(--scribble));
+  }
+}
+
+@keyframes drow3 {
+  0% {
+    width: 0;
+  }
+  100% {
+    width: calc(80px * var(--scribble));
+  }
+}
+
+@keyframes drow4 {
+  0% {
+    height: 0;
+  }
+  100% {
+    height: calc(120px * var(--scribble));
+  }
+}
+
+@keyframes drow5 {
+  0% {
+    width: 0;
+  }
+  100% {
+    width: calc(124px * var(--scribble));
+  }
+}
+
+@media (max-width: 520px) {
+  .button {
+    width: 100%;
+    max-width: 320px;
+  }
+}
+
+/* Layout */
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.page > main {
+  flex: 1 1 auto;
+}

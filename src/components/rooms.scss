@@ -1,0 +1,404 @@
+.section.rooms {
+  padding: 60px 0;
+  margin: 0;
+  background: transparent;
+}
+
+.rooms__row {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  min-height: clamp(300px, 75vh, 660px);
+  isolation: isolate;
+}
+
+.rooms__row--reverse {
+  flex-direction: row-reverse;
+}
+
+.rooms__row + .rooms__row {
+  border-top: 1px solid color-mix(in srgb, var(--inkwell) 8%, transparent);
+}
+
+.rooms__media {
+  position: relative;
+  flex: 1 1 50%;
+  min-width: 0;
+  min-height: 280px;
+  background-image: var(--rooms-bg);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: var(--lunar-eclipse);
+}
+
+.rooms__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 40%,
+    color-mix(in srgb, var(--inkwell) 18%, transparent)
+  );
+}
+
+.rooms__row--reverse .rooms__media::after {
+  background: linear-gradient(
+    270deg,
+    transparent 40%,
+    color-mix(in srgb, var(--inkwell) 18%, transparent)
+  );
+}
+
+.rooms__content {
+  flex: 1 1 50%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.15rem;
+  padding: clamp(1.75rem, 4vw, 3.25rem) clamp(1.5rem, 4vw, 3.5rem);
+  background: transparent;
+}
+
+.rooms__title {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(1.45rem, 2vw, 1.85rem);
+  color: var(--inkwell);
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--creme-brulee) 38%, transparent);
+  text-wrap: balance;
+}
+
+.rooms__text {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 1.02rem;
+  font-weight: 450;
+  line-height: 1.85;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--inkwell) 72%, #5c524c 28%);
+}
+
+.rooms__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
+  align-self: flex-start;
+}
+
+.rooms__cta {
+  padding: 0.65rem 1.6rem;
+  border: 1px solid color-mix(in srgb, var(--inkwell) 22%, transparent);
+  color: var(--inkwell);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.rooms__cta:hover,
+.rooms__cta:focus-visible {
+  color: var(--surface);
+  border-color: var(--inkwell);
+  background: var(--inkwell);
+  outline: none;
+}
+
+button.rooms__cta {
+  margin: 0;
+  cursor: pointer;
+  appearance: none;
+  text-align: center;
+}
+
+/* Galerija — ista porodica stilova kao about modal */
+.roomsGallery {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background:
+    radial-gradient(
+      circle at 10% 110%,
+      color-mix(in srgb, var(--brand) 16%, transparent) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse 70% 55% at 50% -15%,
+      color-mix(in srgb, var(--inkwell) 22%, transparent) 0%,
+      transparent 42%
+    ),
+    color-mix(in srgb, var(--inkwell) 48%, transparent);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.34s ease;
+}
+
+.roomsGallery--show {
+  opacity: 1;
+}
+
+.roomsGallery__panel {
+  position: relative;
+  width: min(1180px, calc(100vw - 1.5rem));
+  max-height: min(96vh, 940px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.45rem 1.2rem 1.5rem;
+  color: var(--inkwell);
+  background: var(--modal-panel-bg);
+  border-radius: var(--modal-radius);
+  border: none;
+  box-shadow: var(--modal-shadow-out);
+  transform: translate3d(0, 14px, 0) scale(0.985) rotate(0.18deg);
+  opacity: 0.93;
+  transition:
+    transform 0.44s cubic-bezier(0.2, 0.95, 0.28, 1),
+    opacity 0.32s ease;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.roomsGallery--show .roomsGallery__panel {
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roomsGallery,
+  .roomsGallery__panel {
+    transition-duration: 0.01s;
+  }
+
+  .roomsGallery__panel {
+    transform: none;
+  }
+
+  .roomsGallery--show .roomsGallery__panel {
+    transform: none;
+  }
+}
+
+.roomsGallery__close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.62rem;
+  z-index: 4;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--creme-brulee) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, var(--bg) 12%);
+  color: var(--inkwell);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent);
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.roomsGallery__close:hover,
+.roomsGallery__close:focus-visible {
+  background: var(--inkwell);
+  color: var(--au-lait);
+  border-color: color-mix(in srgb, var(--inkwell) 88%, transparent);
+  outline: none;
+}
+
+.roomsGallery__heading {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0.2rem 2.85rem 0.82rem;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(1.4rem, 3vw, 1.92rem);
+  letter-spacing: 0.065em;
+  line-height: 1.22;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--inkwell);
+  font-feature-settings: "kern" 1, "liga" 1;
+  text-shadow: 0 1px 0 color-mix(in srgb, #fff 68%, transparent);
+}
+
+.roomsGallery__stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 0;
+  flex: 1;
+}
+
+.roomsGallery__frame {
+  --gallery-w: min(1020px, calc(100vw - 9rem));
+  --gallery-h: min(600px, 64vh);
+  flex: 0 0 auto;
+  width: var(--gallery-w);
+  height: var(--gallery-h);
+  min-width: var(--gallery-w);
+  min-height: var(--gallery-h);
+  max-width: var(--gallery-w);
+  max-height: var(--gallery-h);
+  border-radius: calc(var(--radius) - 4px);
+  overflow: hidden;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.roomsGallery__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.roomsGallery__nav {
+  flex-shrink: 0;
+  width: 2.45rem;
+  height: 2.45rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--creme-brulee) 42%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 86%, var(--bg) 14%);
+  color: var(--inkwell);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 75%, transparent);
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.roomsGallery__nav:hover,
+.roomsGallery__nav:focus-visible {
+  background: var(--inkwell);
+  color: var(--au-lait);
+  border-color: color-mix(in srgb, var(--inkwell) 88%, transparent);
+  outline: none;
+}
+
+.roomsGallery__counter {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  text-align: center;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--inkwell) 58%, var(--creme-brulee) 42%);
+}
+
+@media (max-width: 640px) {
+  .roomsGallery__heading {
+    padding: 0.2rem 2.75rem 0.65rem;
+    font-size: clamp(1.25rem, 4.5vw, 1.65rem);
+  }
+
+  .roomsGallery__stage {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .roomsGallery__nav--prev {
+    order: 2;
+  }
+
+  .roomsGallery__frame {
+    order: 1;
+    --gallery-w: min(100%, calc(100vw - 2.5rem));
+    --gallery-h: min(400px, 54vh);
+  }
+
+  .roomsGallery__nav--next {
+    order: 3;
+  }
+
+  .roomsGallery__nav {
+    width: 100%;
+    max-width: 200px;
+    height: 2.35rem;
+  }
+}
+
+@media (max-width: 840px) {
+  .rooms__row,
+  .rooms__row--reverse {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .rooms__media,
+  .rooms__content {
+    flex: 1 1 auto;
+  }
+
+  .rooms__media {
+    min-height: min(58vw, 380px);
+  }
+
+  .rooms__media::after,
+  .rooms__row--reverse .rooms__media::after {
+    background: linear-gradient(
+      180deg,
+      transparent 55%,
+      color-mix(in srgb, var(--inkwell) 22%, transparent)
+    );
+  }
+
+  .rooms__content {
+    border-left-width: 2px;
+    border-right: none;
+    padding: 1.65rem 1.5rem 2rem;
+  }
+
+  .rooms__row--reverse .rooms__content {
+    border-right: none;
+    border-left: 2px solid
+      color-mix(in srgb, var(--creme-brulee) 50%, var(--lunar-eclipse) 50%);
+  }
+
+  .rooms__text {
+    max-width: none;
+  }
+}

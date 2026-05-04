@@ -1,0 +1,413 @@
+.section.about {
+  position: relative;
+  padding: 0;
+  margin-top: -26px;
+  background-color: var(--au-lait);
+  background-image:
+    linear-gradient(
+      168deg,
+      color-mix(in srgb, var(--au-lait) 82%, transparent) 0%,
+      color-mix(in srgb, var(--surface) 78%, transparent) 48%,
+      color-mix(in srgb, var(--au-lait) 88%, transparent) 100%
+    ),
+    var(--about-section-bg, none);
+  background-repeat: no-repeat;
+  background-size: cover, cover;
+  background-position: center, center 28%;
+}
+
+/* Full-width copy block; painted under the photo strip */
+.about__intro {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 2.75rem 20px 3.25rem;
+}
+
+.about__logo {
+  display: block;
+  width: auto;
+  height: 2.75rem;
+  object-fit: contain;
+  margin: 0 0 0.6rem;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.about__kicker {
+  margin: 0 0 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-shadow:
+    0 1px 0 color-mix(in srgb, #fff 65%, transparent),
+    0 1px 4px color-mix(in srgb, var(--inkwell) 10%, transparent);
+}
+
+.about__heading {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 0 0.75rem;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(1.5rem, 2.1vw, 1.9rem);
+  color: var(--inkwell);
+  line-height: 1.2;
+  letter-spacing: 0.09em;
+  text-shadow:
+    0 1px 0 color-mix(in srgb, #fff 70%, transparent),
+    0 2px 6px color-mix(in srgb, var(--inkwell) 12%, transparent),
+    0 8px 22px color-mix(in srgb, var(--inkwell) 7%, transparent);
+}
+
+.about__lede {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.9;
+  letter-spacing: 0.05em;
+  color: color-mix(in srgb, var(--inkwell) 78%, transparent);
+  text-shadow:
+    0 1px 0 color-mix(in srgb, #fff 55%, transparent),
+    0 1px 3px color-mix(in srgb, var(--inkwell) 8%, transparent);
+}
+
+.about__columns {
+  position: relative;
+  z-index: 1; /* Sits in front of the intro copy */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  min-height: clamp(320px, 60vh, 600px);
+  margin-top: -2.25rem; /* Slight overlap: strip reads in front of the text block */
+  isolation: isolate;
+  box-shadow: 0 -6px 28px color-mix(in srgb, var(--inkwell) 14%, transparent);
+}
+
+.about__col {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: inherit;
+  background-image: var(--about-bg);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-left: 1px solid color-mix(in srgb, #ffffff 12%, transparent);
+}
+
+/* Per-column dark veil (keeps title / CTA readable) */
+.about__col::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, #0d0d0c 32%, transparent),
+    color-mix(in srgb, #0d0d0c 45%, transparent)
+  );
+  pointer-events: none;
+}
+
+.about__col:first-child {
+  border-left: none;
+}
+
+.about__colInner {
+  position: relative;
+  z-index: 1; /* above ::before on .about__col */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+
+.about__title {
+  margin: 0;
+  font-family: "Playfair Display", "Libre Baskerville", Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(1.75rem, 2.4vw, 2.5rem);
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  line-height: 1.15;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
+}
+
+.about__cta {
+  display: inline-block;
+  padding: 0.6rem 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--au-lait) 88%, #c9a36b 12%);
+  color: color-mix(in srgb, var(--au-lait) 92%, #e8d5b5 8%);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.about__cta:hover,
+.about__cta:focus-visible {
+  color: #ffffff;
+  border-color: color-mix(in srgb, var(--au-lait) 70%, #ffffff 30%);
+  background: color-mix(in srgb, #0d0d0c 15%, transparent);
+  outline: none;
+}
+
+/* Modal — editorial, warm (not generic card UI) */
+.aboutModal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background:
+    radial-gradient(
+      circle at 85% -10%,
+      color-mix(in srgb, var(--brand) 18%, transparent) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse 100% 80% at 50% 115%,
+      color-mix(in srgb, var(--inkwell) 28%, transparent) 0%,
+      transparent 55%
+    ),
+    color-mix(in srgb, var(--inkwell) 46%, transparent);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.34s ease;
+}
+
+.aboutModal--show {
+  opacity: 1;
+}
+
+.aboutModal__panel {
+  position: relative;
+  width: min(880px, 100%);
+  max-height: min(90vh, 700px);
+  display: flex;
+  flex-direction: column;
+  color: var(--inkwell);
+  background: var(--modal-panel-bg);
+  border-radius: var(--modal-radius);
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: none;
+  box-shadow: var(--modal-shadow-out);
+  transform: translate3d(0, 14px, 0) scale(0.985) rotate(-0.2deg);
+  opacity: 0.94;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.95, 0.28, 1),
+    opacity 0.34s ease;
+}
+
+.aboutModal--show .aboutModal__panel {
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aboutModal,
+  .aboutModal__panel {
+    transition-duration: 0.01s;
+  }
+
+  .aboutModal__panel {
+    transform: none;
+  }
+
+  .aboutModal--show .aboutModal__panel {
+    transform: none;
+  }
+}
+
+.aboutModal__close {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 4;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--creme-brulee) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, var(--bg) 12%);
+  color: var(--inkwell);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent);
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.aboutModal__close:hover,
+.aboutModal__close:focus-visible {
+  background: var(--inkwell);
+  color: var(--au-lait);
+  border-color: color-mix(in srgb, var(--inkwell) 88%, transparent);
+  outline: none;
+}
+
+.aboutModal__body {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  min-height: min(62vh, 480px);
+}
+
+.aboutModal__media {
+  position: relative;
+  min-height: 0;
+  background: var(--lunar-eclipse);
+}
+
+.aboutModal__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset -16px 0 28px color-mix(in srgb, var(--inkwell) 18%, transparent);
+}
+
+.aboutModal__img {
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  filter: contrast(1.03) saturate(1.03);
+}
+
+.aboutModal__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.35rem;
+  padding: 2.5rem 2.15rem 2.6rem 2.85rem;
+  background: transparent;
+}
+
+.aboutModal__title {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(1.55rem, 2.2vw, 2rem);
+  color: var(--inkwell);
+  letter-spacing: 0.05em;
+  line-height: 1.22;
+  padding: 0 2.85rem 0.95rem 0;
+  border-bottom: none;
+  text-wrap: balance;
+  font-feature-settings: "kern" 1, "liga" 1;
+  text-shadow: 0 1px 0 color-mix(in srgb, #fff 72%, transparent);
+}
+
+.aboutModal__text {
+  margin: 0;
+  max-width: 42ch;
+  font-family: var(--font-body);
+  font-size: 1.06rem;
+  font-weight: 420;
+  line-height: 1.88;
+  color: color-mix(in srgb, var(--inkwell) 68%, #5c524c 32%);
+  letter-spacing: 0.02em;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+@media (max-width: 720px) {
+  .aboutModal__body {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .aboutModal__media::after {
+    box-shadow: inset 0 -10px 24px color-mix(in srgb, var(--inkwell) 14%, transparent);
+  }
+
+  .aboutModal__media {
+    aspect-ratio: 4 / 3;
+    max-height: 42vh;
+  }
+
+  .aboutModal__img {
+    min-height: 0;
+    height: 100%;
+  }
+
+  .aboutModal__content {
+    gap: 1.1rem;
+    padding: 1.75rem 1.45rem 1.95rem 1.6rem;
+  }
+
+  .aboutModal__title {
+    font-size: clamp(1.38rem, 4.2vw, 1.72rem);
+    padding-right: 2.5rem;
+  }
+
+  .aboutModal__text {
+    max-width: none;
+    font-size: 1.02rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .section.about {
+    background-image:
+      linear-gradient(
+        165deg,
+        color-mix(in srgb, var(--au-lait) 38%, transparent) 0%,
+        color-mix(in srgb, var(--surface) 32%, transparent) 45%,
+        color-mix(in srgb, var(--au-lait) 44%, transparent) 100%
+      ),
+      var(--about-section-bg-mobile, var(--about-section-bg, none));
+    background-size: cover, cover;
+    background-position: center, center 32%;
+  }
+
+  .about__columns {
+    margin-top: -1.5rem;
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .about__col {
+    min-height: min(70vw, 420px);
+    border-left: none;
+    border-top: 1px solid color-mix(in srgb, #ffffff 12%, transparent);
+  }
+
+  .about__col:first-child {
+    border-top: none;
+  }
+}
+
