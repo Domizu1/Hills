@@ -1,4 +1,5 @@
 import { useCallback, useId, useMemo, useState } from "react"
+import ReservationModal from "../components/ReservationModal.jsx"
 import imgInterior from "../assets/images/background.webp"
 import "./calendar.scss"
 
@@ -111,18 +112,34 @@ function buildMonthCells(year, monthIndex) {
   return cells
 }
 
+const ROOMS_FOR_CALENDAR = [
+  { id: 1, label: "Apartman „Brdo“" },
+  { id: 2, label: "Apartman „Dolina“" },
+]
+
+function createInitialRoomCalendars() {
+  const n = new Date()
+  const view = { year: n.getFullYear(), month: n.getMonth() }
+  return {
+    1: { view: { ...view }, rangeStart: null, rangeEnd: null },
+    2: { view: { ...view }, rangeStart: null, rangeEnd: null },
+  }
+}
+
 export default function CalendarPage() {
   const uid = useId()
   const calendarLabelId = `${uid}-cal-label`
   const liveId = `${uid}-live`
+  const calendarPanelId = `${uid}-cal-panel`
+  const reserveHintId = `${uid}-reserve-hint`
 
   const today = useMemo(() => startOfDay(new Date()), [])
-  const [view, setView] = useState(() => {
-    const n = new Date()
-    return { year: n.getFullYear(), month: n.getMonth() }
-  })
-  const [rangeStart, setRangeStart] = useState(null)
-  const [rangeEnd, setRangeEnd] = useState(null)
+  const [activeRoom, setActiveRoom] = useState(ROOMS_FOR_CALENDAR[0].id)
+  const [byRoom, setByRoom] = useState(createInitialRoomCalendars)
+  const [reservationOpen, setReservationOpen] = useState(false)
+  const [pendingReservation, setPendingReservation] = useState(null)
+
+  const { view, rangeStart, rangeEnd } = byRoom[activeRoom]
 
   const cells = useMemo(
     () => buildMonthCells(view.year, view.month),
@@ -132,29 +149,41 @@ export default function CalendarPage() {
   const selectDay = useCallback(
     (day) => {
       if (!day || startOfDay(day) < today) return
-      if (!rangeStart || (rangeStart && rangeEnd)) {
-        setRangeStart(day)
-        setRangeEnd(null)
-        return
-      }
-      if (sameDay(day, rangeStart)) {
-        setRangeEnd(null)
-        return
-      }
-      if (startOfDay(day) < startOfDay(rangeStart)) {
-        setRangeStart(day)
-        setRangeEnd(null)
-        return
-      }
-      setRangeEnd(day)
+      setByRoom((prev) => {
+        const cur = prev[activeRoom]
+        let nextStart = cur.rangeStart
+        let nextEnd = cur.rangeEnd
+        if (!nextStart || (nextStart && nextEnd)) {
+          nextStart = day
+          nextEnd = null
+        } else if (sameDay(day, nextStart)) {
+          nextEnd = null
+        } else if (startOfDay(day) < startOfDay(nextStart)) {
+          nextStart = day
+          nextEnd = null
+        } else {
+          nextEnd = day
+        }
+        return {
+          ...prev,
+          [activeRoom]: { ...cur, rangeStart: nextStart, rangeEnd: nextEnd },
+        }
+      })
     },
-    [rangeStart, rangeEnd, today],
+    [activeRoom, today],
   )
 
   const goMonth = (delta) => {
-    setView((v) => {
-      const d = new Date(v.year, v.month + delta, 1)
-      return { year: d.getFullYear(), month: d.getMonth() }
+    setByRoom((prev) => {
+      const cur = prev[activeRoom]
+      const d = new Date(cur.view.year, cur.view.month + delta, 1)
+      return {
+        ...prev,
+        [activeRoom]: {
+          ...cur,
+          view: { year: d.getFullYear(), month: d.getMonth() },
+        },
+      }
     })
   }
 
@@ -164,6 +193,26 @@ export default function CalendarPage() {
       return `Dolazak ${rangeStart.toLocaleDateString("sr-Latn")}. Izaberite odlazak.`
     return `Izabrano od ${rangeStart.toLocaleDateString("sr-Latn")} do ${rangeEnd.toLocaleDateString("sr-Latn")}.`
   }, [rangeStart, rangeEnd])
+
+  const activeRoomLabel =
+    ROOMS_FOR_CALENDAR.find((r) => r.id === activeRoom)?.label ?? ""
+
+  const canReserveActiveRoom = Boolean(rangeStart && rangeEnd)
+
+  const handleOpenReservation = useCallback(() => {
+    const from = byRoom[activeRoom]?.rangeStart
+    const to = byRoom[activeRoom]?.rangeEnd
+    if (!from || !to) return
+    const label =
+      ROOMS_FOR_CALENDAR.find((r) => r.id === activeRoom)?.label ?? ""
+    setPendingReservation({ roomId: activeRoom, label, from, to })
+    setReservationOpen(true)
+  }, [activeRoom, byRoom])
+
+  const handleCloseReservation = useCallback(() => {
+    setReservationOpen(false)
+    setPendingReservation(null)
+  }, [])
 
   return (
     <div className="calendarPage">
@@ -212,83 +261,153 @@ export default function CalendarPage() {
             </p>
 
             <div className="calendarPage__calendarBlock">
+              <div
+                className="calendarPage__roomTabs"
+                role="tablist"
+                aria-label="Izaberite apartman za kalendar"
+              >
+                {ROOMS_FOR_CALENDAR.map((r) => {
+                  const tabId = `${uid}-tab-room-${r.id}`
+                  const selected = activeRoom === r.id
+                  return (
+                    <button
+                      key={r.id}
+                      id={tabId}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      aria-controls={calendarPanelId}
+                      tabIndex={selected ? 0 : -1}
+                      className={`calendarPage__roomTab${selected ? " calendarPage__roomTab--active" : ""}`}
+                      onClick={() => setActiveRoom(r.id)}
+                    >
+                      {r.label}
+                    </button>
+                  )
+                })}
+              </div>
+
               <p className="calendarPage__calendarLabel" id={calendarLabelId}>
-                Izaberite datum dolaska i odlaska
+                <span className="calendarPage__calendarLabelIntro">
+                  Izaberite datum dolaska i odlaska za{" "}
+                </span>
+                <span className="calendarPage__calendarLabelRoom">
+                  {activeRoomLabel}
+                </span>
               </p>
               <div
-                className="calendarWidget"
-                role="application"
-                aria-label="Kalendar za izbor boravka"
-                aria-describedby={calendarLabelId}
+                id={calendarPanelId}
+                role="tabpanel"
+                aria-labelledby={`${uid}-tab-room-${activeRoom}`}
               >
-                <div className="calendarWidget__toolbar">
-                  <button
-                    type="button"
-                    className="calendarWidget__nav"
-                    aria-label={`Prethodni mesec, ${MONTHS_SR[(view.month + 11) % 12]}`}
-                    onClick={() => goMonth(-1)}
-                  >
-                    <span aria-hidden="true">‹</span>
-                  </button>
-                  <h3 className="calendarWidget__month" aria-live="polite">
-                    {MONTHS_SR[view.month]} {view.year}
-                  </h3>
-                  <button
-                    type="button"
-                    className="calendarWidget__nav"
-                    aria-label={`Sledeći mesec, ${MONTHS_SR[(view.month + 1) % 12]}`}
-                    onClick={() => goMonth(1)}
-                  >
-                    <span aria-hidden="true">›</span>
-                  </button>
-                </div>
-
-                <div className="calendarWidget__weekdays" aria-hidden="true">
-                  {WEEKDAYS_SR.map((w) => (
-                    <span key={w}>{w}</span>
-                  ))}
-                </div>
-
                 <div
-                  className="calendarWidget__days"
-                  role="grid"
-                  aria-labelledby={calendarLabelId}
+                  key={activeRoom}
+                  className="calendarWidget"
+                  role="application"
+                  aria-label={`Kalendar za izbor boravka — ${activeRoomLabel}`}
+                  aria-describedby={calendarLabelId}
                 >
-                  {cells.map((day, idx) => {
-                    if (!day) {
+                  <div className="calendarWidget__toolbar">
+                    <button
+                      type="button"
+                      className="calendarWidget__nav"
+                      aria-label={`Prethodni mesec, ${MONTHS_SR[(view.month + 11) % 12]}`}
+                      onClick={() => goMonth(-1)}
+                    >
+                      <span aria-hidden="true">‹</span>
+                    </button>
+                    <h3 className="calendarWidget__month" aria-live="polite">
+                      {MONTHS_SR[view.month]} {view.year}
+                    </h3>
+                    <button
+                      type="button"
+                      className="calendarWidget__nav"
+                      aria-label={`Sledeći mesec, ${MONTHS_SR[(view.month + 1) % 12]}`}
+                      onClick={() => goMonth(1)}
+                    >
+                      <span aria-hidden="true">›</span>
+                    </button>
+                  </div>
+
+                  <div className="calendarWidget__weekdays" aria-hidden="true">
+                    {WEEKDAYS_SR.map((w) => (
+                      <span key={w}>{w}</span>
+                    ))}
+                  </div>
+
+                  <div
+                    className="calendarWidget__days"
+                    role="grid"
+                    aria-labelledby={calendarLabelId}
+                  >
+                    {cells.map((day, idx) => {
+                      if (!day) {
+                        return (
+                          <span key={`empty-${idx}`} className="calendarWidget__daySpacer" />
+                        )
+                      }
+                      const disabled = startOfDay(day) < today
+                      const selStart =
+                        rangeStart && sameDay(day, rangeStart)
+                      const selEnd = rangeEnd && sameDay(day, rangeEnd)
+                      const inRange =
+                        rangeStart &&
+                        rangeEnd &&
+                        isBetween(day, rangeStart, rangeEnd)
+
+                      let mods = ""
+                      if (disabled) mods += " calendarWidget__day--muted"
+                      if (selStart || selEnd) mods += " calendarWidget__day--edge"
+                      if (inRange) mods += " calendarWidget__day--range"
+
                       return (
-                        <span key={`empty-${idx}`} className="calendarWidget__daySpacer" />
+                        <button
+                          key={`${view.year}-${view.month}-${day.getDate()}`}
+                          type="button"
+                          role="gridcell"
+                          disabled={disabled}
+                          className={`calendarWidget__day${mods}`}
+                          aria-selected={Boolean(selStart || selEnd)}
+                          onClick={() => selectDay(day)}
+                        >
+                          {day.getDate()}
+                        </button>
                       )
-                    }
-                    const disabled = startOfDay(day) < today
-                    const selStart =
-                      rangeStart && sameDay(day, rangeStart)
-                    const selEnd = rangeEnd && sameDay(day, rangeEnd)
-                    const inRange =
-                      rangeStart &&
-                      rangeEnd &&
-                      isBetween(day, rangeStart, rangeEnd)
-
-                    let mods = ""
-                    if (disabled) mods += " calendarWidget__day--muted"
-                    if (selStart || selEnd) mods += " calendarWidget__day--edge"
-                    if (inRange) mods += " calendarWidget__day--range"
-
-                    return (
-                      <button
-                        key={`${view.year}-${view.month}-${day.getDate()}`}
-                        type="button"
-                        role="gridcell"
-                        disabled={disabled}
-                        className={`calendarWidget__day${mods}`}
-                        aria-selected={Boolean(selStart || selEnd)}
-                        onClick={() => selectDay(day)}
-                      >
-                        {day.getDate()}
-                      </button>
-                    )
-                  })}
+                    })}
+                  </div>
                 </div>
+              </div>
+
+              <div className="calendarPage__reserve">
+                <button
+                  type="button"
+                  className="calendarPage__reserveBtn"
+                  disabled={!canReserveActiveRoom}
+                  onClick={handleOpenReservation}
+                  aria-describedby={reserveHintId}
+                  aria-label={
+                    canReserveActiveRoom
+                      ? `Rezervišite termin za ${activeRoomLabel}`
+                      : `Prvo izaberite dolazak i odlazak za ${activeRoomLabel}`
+                  }
+                >
+                  Rezervišite ovaj termin
+                </button>
+                <p id={reserveHintId} className="calendarPage__reserveHint">
+                  {canReserveActiveRoom ? (
+                    <>
+                      Upit se odnosi isključivo na{" "}
+                      <strong>{activeRoomLabel}</strong> u izabranom periodu —
+                      drugi apartman ima svoj kalendar.
+                    </>
+                  ) : (
+                    <>
+                      Izaberite <strong>dolazak</strong> i <strong>odlazak</strong>{" "}
+                      iznad za <strong>{activeRoomLabel}</strong>. Svaki apartman se
+                      rezerviše posebno.
+                    </>
+                  )}
+                </p>
               </div>
             </div>
 
@@ -311,6 +430,14 @@ export default function CalendarPage() {
           </div>
         </div>
       </section>
+
+      <ReservationModal
+        open={reservationOpen}
+        onClose={handleCloseReservation}
+        apartmentLabel={pendingReservation?.label ?? ""}
+        dateFrom={pendingReservation?.from ?? null}
+        dateTo={pendingReservation?.to ?? null}
+      />
     </div>
   )
 }
